@@ -1,8 +1,10 @@
 
 import math
 import re
+import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+
 
 def converter_funcao(expressao):
 
@@ -23,17 +25,18 @@ def converter_funcao(expressao):
     return expressao
 
 
-#modelos de sólidos
+# Modelos de sólidos
 solidos = {
     "Personalizado": "",
     "Paraboloide": "x² + y²",
     "Cone": "sqrt(x² + y²)",
     "Sela": "x² - y²",
     "Ondulada": "sin(x)*cos(y)",
-    "Plano inclinado": "x + y"
+    "Plano inclinado": "x + y",
+    "Esfera (R=5)": "sqrt(25 - x² - y²)"
 }
 
-#modelos de temperatura
+# Modelos de temperatura
 temperaturas = {
     "Personalizada": "",
     "Centro quente": "100 - 5(x² + y²)",
@@ -44,12 +47,19 @@ temperaturas = {
 }
 
 
-#atualização das funções ao selecionar um modelo
 def atualizar_solido():
     st.session_state.funcao_solido = solidos[st.session_state.escolha_solido]
 
+
 def atualizar_temperatura():
     st.session_state.funcao_temperatura = temperaturas[st.session_state.escolha_temperatura]
+
+
+if "funcao_solido" not in st.session_state:
+    st.session_state.funcao_solido = "x² + y²"
+
+if "funcao_temperatura" not in st.session_state:
+    st.session_state.funcao_temperatura = "30 + 5z"
 
 
 st.title("Simulação de distribuição de temperatura")
@@ -78,7 +88,6 @@ if dimensao == "ℝ³":
         step=0.5
     )
 
-    # Escolha do sólido
     st.selectbox(
         "Escolha um sólido pronto:",
         list(solidos.keys()),
@@ -88,11 +97,9 @@ if dimensao == "ℝ³":
 
     funcao_solido = st.text_input(
         "Função do sólido (Z)",
-        value="x² + y²",
         key="funcao_solido"
     )
 
-    # Escolha da temperatura
     st.selectbox(
         "Escolha uma distribuição de temperatura:",
         list(temperaturas.keys()),
@@ -102,102 +109,145 @@ if dimensao == "ℝ³":
 
     funcao_temperatura = st.text_input(
         "Função de temperatura (T)",
-        value="30 + 5z",
         key="funcao_temperatura"
     )
 
     class Solido:
 
-        def __init__(self, func_z, func_t, xmax, ymax):
+        def __init__(self, func_z, func_t, xmax, ymax, esfera=False):
 
             self.func_z = converter_funcao(func_z)
             self.func_t = converter_funcao(func_t)
 
             self.xmax = xmax
             self.ymax = ymax
+            self.esfera = esfera
 
         def plotar(self):
 
-            x = []
-            y = []
-            z = []
-            temperatura = []
+            # Criação das matrizes X e Y
+            valores_x = np.linspace(-self.xmax, self.xmax, 100)
+            valores_y = np.linspace(-self.ymax, self.ymax, 100)
+
+            X, Y = np.meshgrid(valores_x, valores_y)
 
             dicionario = {
-                "math": math,
-                "sin": math.sin,
-                "cos": math.cos,
-                "tan": math.tan,
-                "sqrt": math.sqrt,
-                "exp": math.exp,
-                "log": math.log,
-                "abs": abs,
-                "pi": math.pi,
-                "e": math.e
+                "sin": np.sin,
+                "cos": np.cos,
+                "tan": np.tan,
+                "sqrt": np.sqrt,
+                "exp": np.exp,
+                "log": np.log,
+                "abs": np.abs,
+                "pi": np.pi,
+                "e": np.e,
+                "np": np
             }
 
-            for i in range(100):
-                for j in range(100):
+            try:
 
-                    xi = -self.xmax + (2 * self.xmax * i / 99)
-                    yi = -self.ymax + (2 * self.ymax * j / 99)
+                dicionario["x"] = X
+                dicionario["y"] = Y
 
-                    try:
+                # Cálculo das superfícies
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    if self.esfera:
+                        Z1 = np.sqrt(25 - X**2 - Y**2)
+                        Z2 = -Z1
+                    else:
+                        Z1 = eval(
+                            self.func_z,
+                            {"__builtins__": {}},
+                            dicionario
+                        )
 
-                        dicionario["x"] = xi
-                        dicionario["y"] = yi
-
-                        zi = eval(self.func_z, dicionario)
-
-                        if isinstance(zi, complex) or math.isnan(zi) or math.isinf(zi):
-                            continue
-
-                        dicionario["z"] = zi
-                        ti = eval(self.func_t, dicionario)
-
-                        if isinstance(ti, complex) or math.isnan(ti) or math.isinf(ti):
-                            continue
-
-                        x.append(float(xi))
-                        y.append(float(yi))
-                        z.append(float(zi))
-                        temperatura.append(float(ti))
-
-                    except (ValueError, ZeroDivisionError, OverflowError):
-                        continue
-
-                    except Exception as erro:
-                        st.error(f"Erro na expressão digitada: {erro}")
-                        return
-
-            if not x:
-                st.warning("Nenhum ponto válido foi gerado nesse intervalo")
-                return
-
-            fig = go.Figure(
-                data=[go.Scatter3d(
-                    x=x,
-                    y=y,
-                    z=z,
-                    mode="markers",
-                    marker=dict(
-                        size=3,
-                        color=temperatura,
-                        colorscale="Jet",
-                        colorbar=dict(title="Temperatura (°C)")
-                    )
-                )]
-            )
-
-            fig.update_layout(
-                scene=dict(
-                    xaxis_title="X",
-                    yaxis_title="Y",
-                    zaxis_title="Z"
+                Z1 = np.broadcast_to(
+                    np.asarray(Z1, dtype=float), X.shape
                 )
-            )
 
-            st.plotly_chart(fig, use_container_width=True)
+                # Cálculo da temperatura
+                dicionario["z"] = Z1
 
-    meu_solido = Solido(funcao_solido, funcao_temperatura, xmax, ymax)
+                T1 = eval(
+                    self.func_t,
+                    {"__builtins__": {}},
+                    dicionario
+                )
+
+                T1 = np.broadcast_to(
+                    np.asarray(T1, dtype=float), X.shape
+                )
+
+                if not np.any(np.isfinite(Z1) & np.isfinite(T1)):
+                    st.warning("Nenhum ponto válido foi gerado.")
+                    return
+
+                fig = go.Figure()
+
+                # Superfície superior ou superfície única
+                fig.add_trace(go.Surface(
+                    x=X,
+                    y=Y,
+                    z=Z1,
+                    surfacecolor=T1,
+                    colorscale="Jet",
+                    colorbar=dict(title="Temperatura (°C)"),
+                    connectgaps=False
+                ))
+
+                # Superfície inferior da esfera
+                if self.esfera:
+
+                    dicionario["z"] = Z2
+
+                    T2 = eval(
+                        self.func_t,
+                        {"__builtins__": {}},
+                        dicionario
+                    )
+
+                    T2 = np.broadcast_to(
+                        np.asarray(T2, dtype=float), X.shape
+                    )
+
+                    fig.add_trace(go.Surface(
+                        x=X,
+                        y=Y,
+                        z=Z2,
+                        surfacecolor=T2,
+                        colorscale="Jet",
+                        cmin=np.nanmin(T1),
+                        cmax=np.nanmax(T1),
+                        showscale=False,
+                        connectgaps=False
+                    ))
+
+                fig.update_layout(
+                    scene=dict(
+                        xaxis_title="X",
+                        yaxis_title="Y",
+                        zaxis_title="Z"
+                    )
+                )
+
+                st.plotly_chart(fig, use_container_width=True)
+
+            except Exception as erro:
+                st.error(f"Erro na expressão digitada: {erro}")
+
+    # Identifica a esfera selecionada sem impedir
+    # que o usuário personalize a expressão
+    eh_esfera = (
+        st.session_state.escolha_solido == "Esfera (R=5)"
+        and converter_funcao(funcao_solido) == "sqrt(25-x**2-y**2)"
+    )
+
+    meu_solido = Solido(
+        funcao_solido,
+        funcao_temperatura,
+        xmax,
+        ymax,
+        eh_esfera
+    )
+
     meu_solido.plotar()
