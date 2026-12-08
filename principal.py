@@ -15,29 +15,20 @@ def converter_funcao(expressao):
     expressao = expressao.replace("sen(", "sin(")
     expressao = expressao.replace("√", "sqrt")
 
-    # Multiplicação implícita entre números e variáveis
     expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
-
-    # Multiplicação entre variáveis
     expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
 
-    # Multiplicação entre números e funções
     expressao = re.sub(
         r"(\d)(sin|cos|tan|sqrt|exp|log)",
         r"\1*\2",
         expressao
     )
 
-    # Multiplicação entre números e parênteses
+    expressao = re.sub(r"\)(sin|cos|tan|sqrt|exp|log)", r")*\1", expressao)
+
     expressao = re.sub(r"(\d)\(", r"\1*(", expressao)
-
-    # Multiplicação entre parênteses e variáveis
     expressao = re.sub(r"\)([xyz])", r")*\1", expressao)
-
-    # Multiplicação entre parênteses
     expressao = re.sub(r"\)\(", r")*(", expressao)
-
-    # Multiplicação entre variáveis e parênteses
     expressao = re.sub(r"([xyz])\(", r"\1*(", expressao)
 
     return expressao
@@ -98,7 +89,102 @@ dimensao = st.radio(
 )
 
 
-if dimensao == "ℝ³":
+# ==========================================
+# AMBIENTE 2D
+# ==========================================
+
+if dimensao == "ℝ²":
+
+    xmax = st.number_input(
+        "Tamanho do ambiente em X (-X a +X)",
+        min_value=0.1,
+        max_value=100.0,
+        value=10.0,
+        step=0.5
+    )
+
+    ymax = st.number_input(
+        "Tamanho do ambiente em Y (-Y a +Y)",
+        min_value=0.1,
+        max_value=100.0,
+        value=10.0,
+        step=0.5
+    )
+
+    st.selectbox(
+        "Escolha uma distribuição de temperatura:",
+        list(temperaturas.keys()),
+        key="escolha_temperatura",
+        on_change=atualizar_temperatura
+    )
+
+    funcao_temperatura = st.text_input(
+        "Função de temperatura (T)",
+        key="funcao_temperatura"
+    )
+
+    valores_x = np.linspace(-xmax, xmax, 100)
+    valores_y = np.linspace(-ymax, ymax, 100)
+
+    X, Y = np.meshgrid(valores_x, valores_y)
+
+    dicionario = {
+        "sin": np.sin,
+        "cos": np.cos,
+        "tan": np.tan,
+        "sqrt": np.sqrt,
+        "exp": np.exp,
+        "log": np.log,
+        "abs": np.abs,
+        "pi": np.pi,
+        "e": np.e
+    }
+
+    try:
+
+        dicionario["x"] = X
+        dicionario["y"] = Y
+        dicionario["z"] = np.zeros_like(X)
+
+        T = eval(
+            converter_funcao(funcao_temperatura),
+            {"__builtins__": {}},
+            dicionario
+        )
+
+        T = np.broadcast_to(
+            np.asarray(T, dtype=float),
+            X.shape
+        )
+
+        fig = go.Figure(
+            data=[go.Heatmap(
+                x=valores_x,
+                y=valores_y,
+                z=T,
+                colorscale="Jet",
+                colorbar=dict(
+                    title="Temperatura (°C)"
+                )
+            )]
+        )
+
+        fig.update_layout(
+            xaxis_title="X",
+            yaxis_title="Y"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    except Exception as erro:
+        st.error(f"Erro na expressão digitada: {erro}")
+
+
+# ==========================================
+# AMBIENTE 3D
+# ==========================================
+
+elif dimensao == "ℝ³":
 
     xmax = st.number_input(
         "Tamanho do sólido em X (-X a +X)",
@@ -154,7 +240,6 @@ if dimensao == "ℝ³":
 
         def plotar(self):
 
-            # Dicionário de funções matemáticas
             dicionario = {
                 "sin": np.sin,
                 "cos": np.cos,
@@ -169,7 +254,6 @@ if dimensao == "ℝ³":
 
             try:
 
-                # Construção das coordenadas
                 if self.tipo == "Esfera":
 
                     theta = np.linspace(0, np.pi, 100)
@@ -210,6 +294,17 @@ if dimensao == "ℝ³":
                         X.shape
                     )
 
+                    # Limita o paraboloide a uma base circular
+                    if self.tipo == "Paraboloide":
+
+                        R = min(self.xmax, self.ymax)
+
+                        Z = np.where(
+                            X**2 + Y**2 <= R**2,
+                            Z,
+                            np.nan
+                        )
+
                 # Cálculo da temperatura
                 dicionario["x"] = X
                 dicionario["y"] = Y
@@ -227,7 +322,6 @@ if dimensao == "ℝ³":
                     X.shape
                 )
 
-                # Construção da superfície
                 fig = go.Figure(
                     data=[go.Surface(
                         x=X,
@@ -260,7 +354,6 @@ if dimensao == "ℝ³":
                 st.error(f"Erro na expressão digitada: {erro}")
 
 
-    # Criação do sólido
     meu_solido = Solido(
         funcao_solido,
         funcao_temperatura,
