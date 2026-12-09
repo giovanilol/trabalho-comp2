@@ -12,9 +12,25 @@ def converter_funcao(expressao):
     expressao = expressao.replace("^", "**")
     
     expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
+    expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
+
+    expressao = re.sub(
+        r"(\d)(sin|cos|tan|sqrt|exp|log)",
+        r"\1*\2",
+        expressao
+    )
+
+    expressao = re.sub(r"\)(sin|cos|tan|sqrt|exp|log)", r")*\1", expressao)
+
+    expressao = re.sub(r"(\d)\(", r"\1*(", expressao)
+    expressao = re.sub(r"\)([xyz])", r")*\1", expressao)
+    expressao = re.sub(r"\)\(", r")*(", expressao)
+    expressao = re.sub(r"([xyz])\(", r"\1*(", expressao)
 
     return expressao
 
+
+# Modelos de sólidos
 solidos = {
     "Personalizado": "",
     "Paraboloide": "x² + y²",
@@ -24,6 +40,8 @@ solidos = {
     "Plano inclinado": "x + y",
     "Esfera": "esfera"
 }
+
+# Modelos de temperatura
 temperaturas = {
     "Personalizada": "",
     "Centro quente": "100 - 5(x² + y²)",
@@ -65,7 +83,12 @@ dimensao = st.radio(
     ["ℝ²", "ℝ³"],
     horizontal=True
 )
-#2d
+
+
+# ==========================================
+# AMBIENTE 2D
+# ==========================================
+
 if dimensao == "ℝ²":
 
     xmax = st.number_input(
@@ -152,7 +175,11 @@ if dimensao == "ℝ²":
     except Exception as erro:
         st.error(f"Erro na expressão digitada: {erro}")
 
-#3d
+
+# ==========================================
+# AMBIENTE 3D
+# ==========================================
+
 elif dimensao == "ℝ³":
 
     xmax = st.number_input(
