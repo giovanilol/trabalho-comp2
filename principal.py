@@ -10,31 +10,11 @@ def converter_funcao(expressao):
 
     expressao = expressao.replace(" ", "")
     expressao = expressao.replace("^", "**")
-    expressao = expressao.replace("²", "**2")
-    expressao = expressao.replace("³", "**3")
-    expressao = expressao.replace("sen(", "sin(")
-    expressao = expressao.replace("√", "sqrt")
-
+    
     expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
-    expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
-
-    expressao = re.sub(
-        r"(\d)(sin|cos|tan|sqrt|exp|log)",
-        r"\1*\2",
-        expressao
-    )
-
-    expressao = re.sub(r"\)(sin|cos|tan|sqrt|exp|log)", r")*\1", expressao)
-
-    expressao = re.sub(r"(\d)\(", r"\1*(", expressao)
-    expressao = re.sub(r"\)([xyz])", r")*\1", expressao)
-    expressao = re.sub(r"\)\(", r")*(", expressao)
-    expressao = re.sub(r"([xyz])\(", r"\1*(", expressao)
 
     return expressao
 
-
-# Modelos de sólidos
 solidos = {
     "Personalizado": "",
     "Paraboloide": "x² + y²",
@@ -44,14 +24,12 @@ solidos = {
     "Plano inclinado": "x + y",
     "Esfera": "esfera"
 }
-
-# Modelos de temperatura
 temperaturas = {
     "Personalizada": "",
     "Centro quente": "100 - 5(x² + y²)",
     "Gradiente linear": "30 + 5x",
     "Distribuição radial": "30 + 10sqrt(x² + y²)",
-    "Ondas térmicas": "30 + 10sin(x)cos(y)",
+    "Ondas térmicas": "30 + 10sin(x)*cos(y)",
     "Temperatura uniforme": "30"
 }
 
@@ -74,10 +52,10 @@ def atualizar_temperatura():
 
 # Valores iniciais
 if "funcao_solido" not in st.session_state:
-    st.session_state.funcao_solido = "x² + y²"
+    st.session_state.funcao_solido = ""
 
 if "funcao_temperatura" not in st.session_state:
-    st.session_state.funcao_temperatura = "30 + 5z"
+    st.session_state.funcao_temperatura = ""
 
 
 st.title("Simulação de distribuição de temperatura")
@@ -87,12 +65,7 @@ dimensao = st.radio(
     ["ℝ²", "ℝ³"],
     horizontal=True
 )
-
-
-# ==========================================
-# AMBIENTE 2D
-# ==========================================
-
+#2d
 if dimensao == "ℝ²":
 
     xmax = st.number_input(
@@ -179,11 +152,7 @@ if dimensao == "ℝ²":
     except Exception as erro:
         st.error(f"Erro na expressão digitada: {erro}")
 
-
-# ==========================================
-# AMBIENTE 3D
-# ==========================================
-
+#3d
 elif dimensao == "ℝ³":
 
     xmax = st.number_input(
