@@ -10,7 +10,11 @@ def converter_funcao(expressao):
 
     expressao = expressao.replace(" ", "")
     expressao = expressao.replace("^", "**")
-    
+    expressao = expressao.replace("²", "**2")
+    expressao = expressao.replace("³", "**3")
+    expressao = expressao.replace("sen(", "sin(")
+    expressao = expressao.replace("√", "sqrt")
+
     expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
     expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
 
@@ -33,9 +37,9 @@ def converter_funcao(expressao):
 # Modelos de sólidos
 solidos = {
     "Personalizado": "",
-    "Paraboloide": "x² + y²",
-    "Cone": "sqrt(x² + y²)",
-    "Sela": "x² - y²",
+    "Paraboloide": "x**2 + y**2",
+    "Cone": "sqrt(x**2 + y**2)",
+    "Sela": "x**2 - y**2",
     "Ondulada": "sin(x)*cos(y)",
     "Plano inclinado": "x + y",
     "Esfera": "esfera"
@@ -44,10 +48,10 @@ solidos = {
 # Modelos de temperatura
 temperaturas = {
     "Personalizada": "",
-    "Centro quente": "100 - 5(x² + y²)",
+    "Centro quente": "100 - 5(x**2 + y**2)",
     "Gradiente linear": "30 + 5x",
-    "Distribuição radial": "30 + 10sqrt(x² + y²)",
-    "Ondas térmicas": "30 + 10sin(x)*cos(y)",
+    "Distribuição radial": "30 + 10sqrt(x**2 + y**2)",
+    "Ondas térmicas": "30 + 10*sin(x)*cos(y)",
     "Temperatura uniforme": "30"
 }
 
