@@ -1,4 +1,3 @@
-import math
 import re
 import numpy as np
 import plotly.graph_objects as go
@@ -18,27 +17,15 @@ def converter_funcao(expressao):
 
     return expressao
 
-
-# Modelos de sólidos
-solidos = {
-    "Personalizado": "",
-    "Paraboloide": "x**2 + y**2",
-    "Cone": "sqrt(x**2 + y**2)",
-    "Sela": "x**2 - y**2",
-    "Ondulada": "sin(x)*cos(y)",
-    "Plano inclinado": "x + y"
+solidos = {"Personalizado": "","Paraboloide": "x**2 + y**2","Cone": "sqrt(x**2 + y**2)","Sela": "x**2 - y**2" ,"Ondulada": "sin(x)*cos(y)","Plano inclinado": "x + y"
 }
 
-# Modelos de temperatura
 temperaturas = {
-    "Personalizada": "",
-    "Centro quente": "100 - 5(x**2 + y**2)",
-    "Gradiente linear": "30 + 5x",
+    "Personalizada": "","Centro quente": "100 - 5(x**2 + y**2)","Gradiente linear": "30 + 5x",
     "Distribuição radial": "30 + 10sqrt(x**2 + y**2)",
     "Ondas térmicas": "30 + 10*sin(x)*cos(y)",
     "Temperatura uniforme": "30"
 }
-
 
 def atualizar_solido():
 
@@ -47,7 +34,6 @@ def atualizar_solido():
     if escolhido != "Personalizado":
         st.session_state.funcao_solido = solidos[escolhido]
 
-
 def atualizar_temperatura():
 
     escolhido = st.session_state.escolha_temperatura
@@ -55,20 +41,14 @@ def atualizar_temperatura():
     if escolhido != "Personalizada":
         st.session_state.funcao_temperatura = temperaturas[escolhido]
 
-
-# Valores iniciais
 if "escolha_solido" not in st.session_state:
     st.session_state.escolha_solido = "Paraboloide"
-
 if "funcao_solido" not in st.session_state:
     st.session_state.funcao_solido = solidos["Paraboloide"]
-
 if "escolha_temperatura" not in st.session_state:
     st.session_state.escolha_temperatura = "Centro quente"
-
 if "funcao_temperatura" not in st.session_state:
     st.session_state.funcao_temperatura = temperaturas["Centro quente"]
-
 
 st.title("Simulação de distribuição de temperatura")
 
@@ -77,11 +57,6 @@ dimensao = st.radio(
     ["ℝ²", "ℝ³"],
     horizontal=True
 )
-
-
-# ==========================================
-# AMBIENTE 2D
-# ==========================================
 
 if dimensao == "ℝ²":
 
@@ -129,7 +104,6 @@ if dimensao == "ℝ²":
         "pi": np.pi,
         "e": np.e
     }
-
     try:
 
         dicionario["x"] = X
@@ -224,8 +198,7 @@ elif dimensao == "ℝ³":
 
         def plotar(self):
 
-            dicionario = {
-                "sin": np.sin,
+            dicionario = {"sin": np.sin,
                 "cos": np.cos,
                 "tan": np.tan,
                 "sqrt": np.sqrt,
@@ -276,7 +249,6 @@ elif dimensao == "ℝ³":
                 with np.errstate(invalid="ignore", divide="ignore"):
                     T = eval(
                         self.func_t,
-                        {"__builtins__": {}},
                         dicionario
                     )
 
