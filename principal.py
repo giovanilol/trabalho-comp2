@@ -1,4 +1,3 @@
-
 import math
 import re
 import numpy as np
@@ -10,26 +9,12 @@ def converter_funcao(expressao):
 
     expressao = expressao.replace(" ", "")
     expressao = expressao.replace("^", "**")
-    expressao = expressao.replace("²", "**2")
-    expressao = expressao.replace("³", "**3")
     expressao = expressao.replace("sen(", "sin(")
     expressao = expressao.replace("√", "sqrt")
-
+    
     expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
     expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
-
-    expressao = re.sub(
-        r"(\d)(sin|cos|tan|sqrt|exp|log)",
-        r"\1*\2",
-        expressao
-    )
-
-    expressao = re.sub(r"\)(sin|cos|tan|sqrt|exp|log)", r")*\1", expressao)
-
-    expressao = re.sub(r"(\d)\(", r"\1*(", expressao)
-    expressao = re.sub(r"\)([xyz])", r")*\1", expressao)
-    expressao = re.sub(r"\)\(", r")*(", expressao)
-    expressao = re.sub(r"([xyz])\(", r"\1*(", expressao)
+    expressao = re.sub(r"(\d)(sin|cos|tan|sqrt|exp|log)", r"\1*\2", expressao)
 
     return expressao
 
@@ -41,8 +26,7 @@ solidos = {
     "Cone": "sqrt(x**2 + y**2)",
     "Sela": "x**2 - y**2",
     "Ondulada": "sin(x)*cos(y)",
-    "Plano inclinado": "x + y",
-    "Esfera": "esfera"
+    "Plano inclinado": "x + y"
 }
 
 # Modelos de temperatura
@@ -148,7 +132,6 @@ if dimensao == "ℝ²":
 
         T = eval(
             converter_funcao(funcao_temperatura),
-            {"__builtins__": {}},
             dicionario
         )
 
@@ -178,11 +161,6 @@ if dimensao == "ℝ²":
 
     except Exception as erro:
         st.error(f"Erro na expressão digitada: {erro}")
-
-
-# ==========================================
-# AMBIENTE 3D
-# ==========================================
 
 elif dimensao == "ℝ³":
 
@@ -254,58 +232,37 @@ elif dimensao == "ℝ³":
 
             try:
 
-                if self.tipo == "Esfera":
+                valores_x = np.linspace(
+                    -self.xmax, self.xmax, 100
+                )
 
-                    theta = np.linspace(0, np.pi, 100)
-                    phi = np.linspace(0, 2*np.pi, 100)
+                valores_y = np.linspace(
+                    -self.ymax, self.ymax, 100
+                )
 
-                    THETA, PHI = np.meshgrid(theta, phi)
+                X, Y = np.meshgrid(valores_x, valores_y)
 
-                    R = 5
+                dicionario["x"] = X
+                dicionario["y"] = Y
 
-                    X = R * np.sin(THETA) * np.cos(PHI)
-                    Y = R * np.sin(THETA) * np.sin(PHI)
-                    Z = R * np.cos(THETA)
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    Z = eval(self.func_z, dicionario)
 
-                else:
+                Z = np.broadcast_to(
+                    np.asarray(Z, dtype=float),
+                    X.shape
+                )
 
-                    valores_x = np.linspace(
-                        -self.xmax, self.xmax, 100
+                if self.tipo == "Paraboloide":
+
+                    R = min(self.xmax, self.ymax)
+
+                    Z = np.where(
+                        X**2 + Y**2 <= R**2,
+                        Z,
+                        np.nan
                     )
 
-                    valores_y = np.linspace(
-                        -self.ymax, self.ymax, 100
-                    )
-
-                    X, Y = np.meshgrid(valores_x, valores_y)
-
-                    dicionario["x"] = X
-                    dicionario["y"] = Y
-
-                    with np.errstate(invalid="ignore", divide="ignore"):
-                        Z = eval(
-                            self.func_z,
-                            {"__builtins__": {}},
-                            dicionario
-                        )
-
-                    Z = np.broadcast_to(
-                        np.asarray(Z, dtype=float),
-                        X.shape
-                    )
-
-                    # Limita o paraboloide a uma base circular
-                    if self.tipo == "Paraboloide":
-
-                        R = min(self.xmax, self.ymax)
-
-                        Z = np.where(
-                            X**2 + Y**2 <= R**2,
-                            Z,
-                            np.nan
-                        )
-
-                # Cálculo da temperatura
                 dicionario["x"] = X
                 dicionario["y"] = Y
                 dicionario["z"] = Z
