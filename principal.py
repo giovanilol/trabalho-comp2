@@ -12,8 +12,8 @@ def converter_funcao(expressao):
     expressao = expressao.replace("sen(", "sin(")
     expressao = expressao.replace("√", "sqrt")
     
-    expressao = re.sub(r"(\d)([xyz])", r"\1*\2", expressao)
-    expressao = re.sub(r"([xyz])([xyz])", r"\1*\2", expressao)
+    expressao = re.sub(r"(\d)([xyz\(])", r"\1*\2", expressao)
+    expressao = re.sub(r"([xyz\)])([xyz\(])", r"\1*\2", expressao)
     expressao = re.sub(r"(\d)(sin|cos|tan|sqrt|exp|log)", r"\1*\2", expressao)
 
     return expressao
@@ -57,11 +57,17 @@ def atualizar_temperatura():
 
 
 # Valores iniciais
+if "escolha_solido" not in st.session_state:
+    st.session_state.escolha_solido = "Paraboloide"
+
 if "funcao_solido" not in st.session_state:
-    st.session_state.funcao_solido = ""
+    st.session_state.funcao_solido = solidos["Paraboloide"]
+
+if "escolha_temperatura" not in st.session_state:
+    st.session_state.escolha_temperatura = "Centro quente"
 
 if "funcao_temperatura" not in st.session_state:
-    st.session_state.funcao_temperatura = ""
+    st.session_state.funcao_temperatura = temperaturas["Centro quente"]
 
 
 st.title("Simulação de distribuição de temperatura")
@@ -104,7 +110,6 @@ if dimensao == "ℝ²":
 
     funcao_temperatura = st.text_input(
         "Função de temperatura (T)",
-        value = "30x",
         key="funcao_temperatura"
     )
 
