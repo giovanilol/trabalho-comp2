@@ -104,6 +104,7 @@ if dimensao == "ℝ²":
 
     funcao_temperatura = st.text_input(
         "Função de temperatura (T)",
+        value = "30x",
         key="funcao_temperatura"
     )
 
