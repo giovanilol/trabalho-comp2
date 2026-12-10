@@ -99,7 +99,6 @@ if dimensao == "ℝ²":
         "Escolha uma distribuição de temperatura:",
         list(temperaturas.keys()),
         key="escolha_temperatura",
-        value="30*x",
         on_change=atualizar_temperatura
     )
 
