@@ -2,7 +2,7 @@ Simulação de Distribuição de Temperatura
 
 Programa em Python para visualizar como a temperatura se espalha em superfícies bidimensionais e tridimensionais.
 
-Aquecimento de uma Chapa com Maçarico
+possivel exemplo:Aquecimento de uma Chapa com Maçarico
 
 Em uma oficina de caldeiraria, a chama de um maçarico é concentrada no centro de uma chapa metálica para pré-aquecimento. O calor se acumula no ponto de contato da chama e vai se dissipando gradualmente à medida que se afasta do meio em direção às extremidades.
 
